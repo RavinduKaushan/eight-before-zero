@@ -1,3 +1,8 @@
 [gd_scene format=3 uid="uid://bc5q3s5rhbrut"]
 
+[ext_resource type="PackedScene" path="res://scenes/tank.tscn" id="1_tank"]
+
 [node name="Main" type="Node2D" unique_id=383423555]
+
+[node name="Tank" parent="." instance=ExtResource("1_tank")]
+position = Vector2(480, 300)
