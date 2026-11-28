@@ -1,0 +1,357 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/settings_panel.gd" id="1_settings"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/settings_panel.png" id="2_panel"]
+[ext_resource type="PackedScene" path="res://scenes/paper_menu_button.tscn" id="3_button"]
+[ext_resource type="Theme" path="res://assets/menu_controls.tres" id="4_theme"]
+[ext_resource type="FontFile" path="res://assets/fonts/BalsamiqSans-Bold.ttf" id="5_font"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_checkbox_hover"]
+
+[node name="SettingsPanel" type="Control"]
+visible = false
+z_index = 20
+process_mode = 3
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("4_theme")
+script = ExtResource("1_settings")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+color = Color(0.075, 0.071, 0.22, 0.55)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 1
+
+[node name="Panel" type="NinePatchRect" parent="Center"]
+custom_minimum_size = Vector2(860, 600)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("2_panel")
+patch_margin_left = 42
+patch_margin_top = 42
+patch_margin_right = 42
+patch_margin_bottom = 42
+
+[node name="Contents" type="VBoxContainer" parent="Center/Panel"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 128.0
+offset_top = 58.0
+offset_right = -62.0
+offset_bottom = -36.0
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Center/Panel/Contents"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("5_font")
+theme_override_colors/font_color = Color(0.17, 0.16, 0.35, 1)
+theme_override_font_sizes/font_size = 38
+text = "Settings"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TabsRow" type="HBoxContainer" parent="Center/Panel/Contents"]
+custom_minimum_size = Vector2(0, 54)
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 12
+
+[node name="SoundTabButton" parent="Center/Panel/Contents/TabsRow" instance=ExtResource("3_button")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(190, 54)
+layout_mode = 2
+caption = "Sounds"
+
+[node name="DisplayTabButton" parent="Center/Panel/Contents/TabsRow" instance=ExtResource("3_button")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(190, 54)
+layout_mode = 2
+caption = "Display"
+
+[node name="ControlsTabButton" parent="Center/Panel/Contents/TabsRow" instance=ExtResource("3_button")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(190, 54)
+layout_mode = 2
+caption = "Controls"
+
+[node name="TabsContent" type="Control" parent="Center/Panel/Contents"]
+custom_minimum_size = Vector2(0, 250)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+mouse_filter = 1
+
+[node name="SoundPage" type="Control" parent="Center/Panel/Contents/TabsContent"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 1
+
+[node name="SoundCenter" type="CenterContainer" parent="Center/Panel/Contents/TabsContent/SoundPage"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 1
+
+[node name="SoundRows" type="VBoxContainer" parent="Center/Panel/Contents/TabsContent/SoundPage/SoundCenter"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="MusicRow" type="HBoxContainer" parent="Center/Panel/Contents/TabsContent/SoundPage/SoundCenter/SoundRows"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="MusicLabel" type="Label" parent="Center/Panel/Contents/TabsContent/SoundPage/SoundCenter/SoundRows/MusicRow"]
+custom_minimum_size = Vector2(145, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("5_font")
+theme_override_colors/font_color = Color(0.17, 0.16, 0.35, 1)
+theme_override_font_sizes/font_size = 26
+text = "Music"
+vertical_alignment = 1
+
+[node name="MusicSlider" type="HSlider" parent="Center/Panel/Contents/TabsContent/SoundPage/SoundCenter/SoundRows/MusicRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(350, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_neighbor_bottom = NodePath("../../SfxRow/SfxSlider")
+max_value = 100.0
+step = 1.0
+value = 100.0
+tick_count = 0
+texture_filter = 1
+
+[node name="MusicValue" type="Label" parent="Center/Panel/Contents/TabsContent/SoundPage/SoundCenter/SoundRows/MusicRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(70, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("5_font")
+theme_override_colors/font_color = Color(0.17, 0.16, 0.35, 1)
+theme_override_font_sizes/font_size = 24
+text = "100%"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="SfxRow" type="HBoxContainer" parent="Center/Panel/Contents/TabsContent/SoundPage/SoundCenter/SoundRows"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="SfxLabel" type="Label" parent="Center/Panel/Contents/TabsContent/SoundPage/SoundCenter/SoundRows/SfxRow"]
+custom_minimum_size = Vector2(145, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("5_font")
+theme_override_colors/font_color = Color(0.17, 0.16, 0.35, 1)
+theme_override_font_sizes/font_size = 26
+text = "SFX"
+vertical_alignment = 1
+
+[node name="SfxSlider" type="HSlider" parent="Center/Panel/Contents/TabsContent/SoundPage/SoundCenter/SoundRows/SfxRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(350, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_neighbor_top = NodePath("../../MusicRow/MusicSlider")
+max_value = 100.0
+step = 1.0
+value = 100.0
+tick_count = 0
+texture_filter = 1
+
+[node name="SfxValue" type="Label" parent="Center/Panel/Contents/TabsContent/SoundPage/SoundCenter/SoundRows/SfxRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(70, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("5_font")
+theme_override_colors/font_color = Color(0.17, 0.16, 0.35, 1)
+theme_override_font_sizes/font_size = 24
+text = "100%"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="DisplayPage" type="Control" parent="Center/Panel/Contents/TabsContent"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 1
+
+[node name="DisplayCenter" type="CenterContainer" parent="Center/Panel/Contents/TabsContent/DisplayPage"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 1
+
+[node name="FullscreenCheck" type="CheckBox" parent="Center/Panel/Contents/TabsContent/DisplayPage/DisplayCenter"]
+unique_name_in_owner = true
+layout_mode = 2
+icon_max_width = 36
+theme_override_fonts/font = ExtResource("5_font")
+theme_override_colors/font_color = Color(0.17, 0.16, 0.35, 1)
+theme_override_colors/font_focus_color = Color(0.17, 0.16, 0.35, 1)
+theme_override_colors/font_hover_color = Color(0.17, 0.16, 0.35, 1)
+theme_override_colors/font_pressed_color = Color(0.17, 0.16, 0.35, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.17, 0.16, 0.35, 1)
+theme_override_font_sizes/font_size = 26
+theme_override_styles/hover = SubResource("StyleBoxEmpty_checkbox_hover")
+theme_override_styles/hover_pressed = SubResource("StyleBoxEmpty_checkbox_hover")
+text = "Fullscreen"
+
+[node name="ControlsPage" type="Control" parent="Center/Panel/Contents/TabsContent"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 1
+
+[node name="ControlsCenter" type="CenterContainer" parent="Center/Panel/Contents/TabsContent/ControlsPage"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 1
+
+[node name="ControlsContent" type="VBoxContainer" parent="Center/Panel/Contents/TabsContent/ControlsPage/ControlsCenter"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ControlsGrid" type="GridContainer" parent="Center/Panel/Contents/TabsContent/ControlsPage/ControlsCenter/ControlsContent"]
+layout_mode = 2
+size_flags_horizontal = 3
+columns = 2
+theme_override_constants/h_separation = 24
+theme_override_constants/v_separation = 0
+
+[node name="TurnKeys" type="Label" parent="Center/Panel/Contents/TabsContent/ControlsPage/ControlsCenter/ControlsContent/ControlsGrid"]
+custom_minimum_size = Vector2(205, 24)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("5_font")
+theme_override_colors/font_color = Color(0.17, 0.16, 0.35, 1)
+theme_override_font_sizes/font_size = 24
+text = "A / D"
+vertical_alignment = 1
+
+[node name="TurnAction" type="Label" parent="Center/Panel/Contents/TabsContent/ControlsPage/ControlsCenter/ControlsContent/ControlsGrid"]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("5_font")
+theme_override_colors/font_color = Color(0.17, 0.16, 0.35, 1)
+theme_override_font_sizes/font_size = 24
+text = "Turn left / right"
+vertical_alignment = 1
+
+[node name="MoveKeys" type="Label" parent="Center/Panel/Contents/TabsContent/ControlsPage/ControlsCenter/ControlsContent/ControlsGrid"]
+custom_minimum_size = Vector2(205, 24)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("5_font")
+theme_override_colors/font_color = Color(0.17, 0.16, 0.35, 1)
+theme_override_font_sizes/font_size = 24
+text = "W / S"
+vertical_alignment = 1
+
+[node name="MoveAction" type="Label" parent="Center/Panel/Contents/TabsContent/ControlsPage/ControlsCenter/ControlsContent/ControlsGrid"]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("5_font")
+theme_override_colors/font_color = Color(0.17, 0.16, 0.35, 1)
+theme_override_font_sizes/font_size = 24
+text = "Move forward / backward"
+vertical_alignment = 1
+
+[node name="AimKey" type="Label" parent="Center/Panel/Contents/TabsContent/ControlsPage/ControlsCenter/ControlsContent/ControlsGrid"]
+custom_minimum_size = Vector2(205, 24)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("5_font")
+theme_override_colors/font_color = Color(0.17, 0.16, 0.35, 1)
+theme_override_font_sizes/font_size = 24
+text = "Hold Right Click"
+vertical_alignment = 1
+
+[node name="AimAction" type="Label" parent="Center/Panel/Contents/TabsContent/ControlsPage/ControlsCenter/ControlsContent/ControlsGrid"]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("5_font")
+theme_override_colors/font_color = Color(0.17, 0.16, 0.35, 1)
+theme_override_font_sizes/font_size = 24
+text = "Aim"
+vertical_alignment = 1
+
+[node name="FireKey" type="Label" parent="Center/Panel/Contents/TabsContent/ControlsPage/ControlsCenter/ControlsContent/ControlsGrid"]
+custom_minimum_size = Vector2(205, 24)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("5_font")
+theme_override_colors/font_color = Color(0.17, 0.16, 0.35, 1)
+theme_override_font_sizes/font_size = 24
+text = "Left Click"
+vertical_alignment = 1
+
+[node name="FireAction" type="Label" parent="Center/Panel/Contents/TabsContent/ControlsPage/ControlsCenter/ControlsContent/ControlsGrid"]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("5_font")
+theme_override_colors/font_color = Color(0.17, 0.16, 0.35, 1)
+theme_override_font_sizes/font_size = 24
+text = "Fire"
+vertical_alignment = 1
+
+[node name="ControlsTip" type="Label" parent="Center/Panel/Contents/TabsContent/ControlsPage/ControlsCenter/ControlsContent"]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("5_font")
+theme_override_colors/font_color = Color(0.17, 0.16, 0.35, 1)
+theme_override_font_sizes/font_size = 20
+text = "While holding Right Click to aim, press Left Click to fire."
+horizontal_alignment = 1
+
+[node name="BackButton" parent="Center/Panel/Contents" instance=ExtResource("3_button")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(280, 58)
+layout_mode = 2
+size_flags_horizontal = 8
+caption = "Back"

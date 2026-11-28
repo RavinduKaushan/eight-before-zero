@@ -28,14 +28,38 @@ static var remaining_splashes: Array[String] = []
 static var last_splash := ""
 
 @onready var splash_taunt: Label = $SplashTaunt
+@onready var settings_button: TextureButton = $MenuButtons/SettingsButton
+@onready var quit_button: TextureButton = $MenuButtons/QuitButton
+@onready var settings_panel: SettingsPanel = $SettingsPanel
+@onready var quit_dialog: ConfirmationOverlay = $QuitDialog
 
 
 func _ready() -> void:
 	$MenuButtons/PlayButton.pressed.connect(_choose_mode)
-	$MenuButtons/QuitButton.pressed.connect(_quit_game)
+	settings_button.pressed.connect(_open_settings)
+	quit_button.pressed.connect(_open_quit_dialog)
+	settings_panel.closed.connect(_on_settings_closed)
+	quit_dialog.stay_pressed.connect(_on_quit_dialog_closed)
+	quit_dialog.confirm_pressed.connect(_quit_game)
 	_show_splash_taunt()
+	$MenuButtons/PlayButton.grab_focus()
 	var fade := create_tween()
 	fade.tween_property($TransitionFade, "color:a", 0.0, 0.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
+func _input(event: InputEvent) -> void:
+	if not event.is_action_pressed("ui_cancel") or event.is_echo():
+		return
+
+	if quit_dialog.visible:
+		quit_dialog.hide()
+		quit_button.grab_focus()
+	elif settings_panel.visible:
+		settings_panel.hide()
+		settings_button.grab_focus()
+	else:
+		return
+	get_viewport().set_input_as_handled()
 
 
 func _show_splash_taunt() -> void:
@@ -56,6 +80,22 @@ func _choose_mode() -> void:
 	var error := get_tree().change_scene_to_file("res://scenes/mode_select.tscn")
 	if error != OK:
 		push_error("Failed to open mode selection: %s" % error)
+
+
+func _open_settings() -> void:
+	settings_panel.open_panel()
+
+
+func _on_settings_closed() -> void:
+	settings_button.grab_focus()
+
+
+func _open_quit_dialog() -> void:
+	quit_dialog.open_dialog()
+
+
+func _on_quit_dialog_closed() -> void:
+	quit_button.grab_focus()
 
 
 func _quit_game() -> void:

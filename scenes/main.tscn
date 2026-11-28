@@ -21,6 +21,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/bullet.png" id="16_target_ink"]
 
 [ext_resource type="PackedScene" path="res://scenes/paper_menu_button.tscn" id="17_retry"]
+[ext_resource type="PackedScene" path="res://scenes/confirmation_overlay.tscn" id="18_confirmation"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_blue"]
 size = Vector2(282, 48)
@@ -391,3 +392,5 @@ theme_override_font_sizes/font_size = 26
 text = "Quit to Main Menu"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="QuitDialog" parent="ResultLayer" instance=ExtResource("18_confirmation")]

@@ -6,6 +6,8 @@
 [ext_resource type="PackedScene" path="res://scenes/paper_menu_button.tscn" id="8_button"]
 
 [ext_resource type="FontFile" path="res://assets/fonts/BalsamiqSans-Bold.ttf" id="9_splash_font"]
+[ext_resource type="PackedScene" path="res://scenes/settings_panel.tscn" id="10_settings"]
+[ext_resource type="PackedScene" path="res://scenes/confirmation_overlay.tscn" id="11_confirmation"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -99,3 +101,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 color = Color(0, 0, 0, 1)
+
+[node name="SettingsPanel" parent="." instance=ExtResource("10_settings")]
+
+[node name="QuitDialog" parent="." instance=ExtResource("11_confirmation")]

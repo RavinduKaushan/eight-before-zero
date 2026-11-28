@@ -85,7 +85,7 @@ func _ready() -> void:
 	target.destroyed.connect(_on_target_destroyed)
 	retry_button.pressed.connect(_retry_run)
 	quit_to_menu.pressed.connect(_return_to_main_menu)
-	%PauseQuitToMenu.pressed.connect(_return_to_main_menu)
+	pause_screen.quit_to_menu_confirmed.connect(_return_to_main_menu)
 	pause_screen.resumed.connect(_exclude_paused_time)
 	_place_target_for_run()
 	_update_progress()
