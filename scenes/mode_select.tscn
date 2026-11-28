@@ -46,9 +46,9 @@ layout_mode = 1
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -280.0
-offset_top = 409.0
+offset_top = 335.0
 offset_right = 280.0
-offset_bottom = 479.0
+offset_bottom = 405.0
 mouse_filter = 2
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_colors/font_color = Color(0.075, 0.071, 0.22, 1)
@@ -62,9 +62,9 @@ layout_mode = 1
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -164.0
-offset_top = 506.0
+offset_top = 422.0
 offset_right = 164.0
-offset_bottom = 746.0
+offset_bottom = 830.0
 mouse_filter = 1
 theme_override_constants/separation = 12
 
@@ -75,6 +75,14 @@ caption = "Normal · 60 seconds"
 [node name="RushButton" parent="ModeButtons" instance=ExtResource("4_button")]
 layout_mode = 2
 caption = "Rush · 30 seconds"
+
+[node name="HardButton" parent="ModeButtons" instance=ExtResource("4_button")]
+layout_mode = 2
+caption = "Hard · 20 seconds"
+
+[node name="NightmareButton" parent="ModeButtons" instance=ExtResource("4_button")]
+layout_mode = 2
+caption = "Nightmare · 15 seconds"
 
 [node name="BackButton" parent="ModeButtons" instance=ExtResource("4_button")]
 layout_mode = 2

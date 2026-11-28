@@ -20,6 +20,8 @@
 [ext_resource type="Script" path="res://scripts/arena_target.gd" id="15_target"]
 [ext_resource type="Texture2D" path="res://assets/sprites/bullet.png" id="16_target_ink"]
 
+[ext_resource type="PackedScene" path="res://scenes/paper_menu_button.tscn" id="17_retry"]
+
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_blue"]
 size = Vector2(282, 48)
 
@@ -266,6 +268,25 @@ theme_override_fonts/font = ExtResource("12_button_font")
 theme_override_colors/font_color = Color(0.17, 0.16, 0.35, 1)
 theme_override_font_sizes/font_size = 24
 horizontal_alignment = 1
+
+[node name="LossTaunt" type="Label" parent="ResultLayer/Result/Panel/Contents"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(470, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("12_button_font")
+theme_override_colors/font_color = Color(0.61, 0.17, 0.15, 1)
+theme_override_font_sizes/font_size = 26
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="RetryButton" parent="ResultLayer/Result/Panel/Contents" instance=ExtResource("17_retry")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(368, 92)
+layout_mode = 2
+size_flags_horizontal = 4
+caption = "Try Again"
 
 [node name="QuitToMenu" type="TextureButton" parent="ResultLayer/Result/Panel/Contents"]
 unique_name_in_owner = true

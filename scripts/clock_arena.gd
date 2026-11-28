@@ -4,6 +4,7 @@ enum Outcome { WON, FAILED, TIME_EXPIRED }
 enum Phase { INTRO, ACTIVE, FINISHED }
 
 const ArenaPause := preload("res://scripts/arena_pause.gd")
+const LossTaunts := preload("res://scripts/loss_taunts.gd")
 const ArenaTarget := preload("res://scripts/arena_target.gd")
 const PlayerTank := preload("res://scripts/player_tank.gd")
 const TankScene := preload("res://scenes/tank.tscn")
@@ -59,6 +60,9 @@ class RoundRecording:
 @onready var result: CenterContainer = $ResultLayer/Result
 @onready var result_title: Label = %ResultTitle
 @onready var result_detail: Label = %ResultDetail
+@onready var loss_taunt: Label = %LossTaunt
+@onready var retry_button: TextureButton = %RetryButton
+@onready var retry_caption: Label = $ResultLayer/Result/Panel/Contents/RetryButton/Label
 @onready var quit_to_menu: TextureButton = %QuitToMenu
 
 var phase := Phase.INTRO
@@ -79,6 +83,7 @@ func _ready() -> void:
 	tank.shot_fired.connect(_queue_player_shot)
 	tank.hit_by_clone.connect(_on_player_hit)
 	target.destroyed.connect(_on_target_destroyed)
+	retry_button.pressed.connect(_retry_run)
 	quit_to_menu.pressed.connect(_return_to_main_menu)
 	%PauseQuitToMenu.pressed.connect(_return_to_main_menu)
 	pause_screen.resumed.connect(_exclude_paused_time)
@@ -280,15 +285,26 @@ func finish_run(outcome: Outcome, detail := "") -> void:
 
 	result_detail.text = detail
 	result_detail.visible = not detail.is_empty()
+	var won := outcome == Outcome.WON
+	loss_taunt.visible = not won
+	if not won:
+		loss_taunt.text = LossTaunts.next_line()
+	retry_caption.text = "Play Again" if won else "Try Again"
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	result.show()
-	quit_to_menu.grab_focus()
+	retry_button.grab_focus()
 
 
 func _clear_shots() -> void:
 	for shot in shots.get_children():
 		shot.set_physics_process(false)
 		shot.queue_free()
+
+
+func _retry_run() -> void:
+	var error := get_tree().reload_current_scene()
+	if error != OK:
+		push_error("Failed to restart the current mode: %s" % error)
 
 
 func _return_to_main_menu() -> void:

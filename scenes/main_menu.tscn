@@ -5,6 +5,8 @@
 [ext_resource type="Script" path="res://scripts/main_menu.gd" id="7_menu"]
 [ext_resource type="PackedScene" path="res://scenes/paper_menu_button.tscn" id="8_button"]
 
+[ext_resource type="FontFile" path="res://assets/fonts/BalsamiqSans-Bold.ttf" id="9_splash_font"]
+
 [node name="MainMenu" type="Control"]
 layout_mode = 3
 anchors_preset = 15
@@ -40,6 +42,26 @@ mouse_filter = 2
 texture = ExtResource("2_game_title")
 expand_mode = 1
 stretch_mode = 5
+
+[node name="SplashTaunt" type="Label" parent="."]
+z_index = 1
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -420.0
+offset_top = 326.0
+offset_right = 420.0
+offset_bottom = 402.0
+rotation = -0.075
+pivot_offset = Vector2(420, 38)
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("9_splash_font")
+theme_override_colors/font_color = Color(0.56, 0.25, 0.06, 1)
+theme_override_colors/font_outline_color = Color(1, 0.97, 0.88, 1)
+theme_override_constants/outline_size = 7
+theme_override_font_sizes/font_size = 35
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="MenuButtons" type="VBoxContainer" parent="."]
 z_index = 1

@@ -2,12 +2,16 @@ extends Control
 
 const NORMAL_SCENE := "res://scenes/main.tscn"
 const RUSH_SCENE := "res://scenes/rush_arena.tscn"
+const HARD_SCENE := "res://scenes/hard_arena.tscn"
+const NIGHTMARE_SCENE := "res://scenes/nightmare_arena.tscn"
 const MAIN_MENU := "res://scenes/main_menu.tscn"
 
 
 func _ready() -> void:
 	$ModeButtons/NormalButton.pressed.connect(_open_scene.bind(NORMAL_SCENE))
 	$ModeButtons/RushButton.pressed.connect(_open_scene.bind(RUSH_SCENE))
+	$ModeButtons/HardButton.pressed.connect(_open_scene.bind(HARD_SCENE))
+	$ModeButtons/NightmareButton.pressed.connect(_open_scene.bind(NIGHTMARE_SCENE))
 	$ModeButtons/BackButton.pressed.connect(_open_scene.bind(MAIN_MENU))
 
 	var fade := create_tween()
