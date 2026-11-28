@@ -2,11 +2,10 @@
 
 [ext_resource type="VideoStreamTheora" path="res://assets/videos/main_menu_background.ogv" id="1_background_video"]
 [ext_resource type="Texture2D" path="res://assets/sprites/game_title.png" id="2_game_title"]
-[ext_resource type="Texture2D" path="res://assets/sprites/button_normal.png" id="3_button_normal"]
-[ext_resource type="Texture2D" path="res://assets/sprites/button_hover.png" id="4_button_hover"]
-[ext_resource type="Texture2D" path="res://assets/sprites/button_pressed.png" id="5_button_pressed"]
-[ext_resource type="FontFile" path="res://assets/fonts/BalsamiqSans-Bold.ttf" id="6_button_font"]
 [ext_resource type="Script" path="res://scripts/main_menu.gd" id="7_menu"]
+[ext_resource type="PackedScene" path="res://scenes/paper_menu_button.tscn" id="8_button"]
+
+[ext_resource type="FontFile" path="res://assets/fonts/BalsamiqSans-Bold.ttf" id="9_splash_font"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -44,6 +43,26 @@ texture = ExtResource("2_game_title")
 expand_mode = 1
 stretch_mode = 5
 
+[node name="SplashTaunt" type="Label" parent="."]
+z_index = 1
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -420.0
+offset_top = 326.0
+offset_right = 420.0
+offset_bottom = 402.0
+rotation = -0.075
+pivot_offset = Vector2(420, 38)
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("9_splash_font")
+theme_override_colors/font_color = Color(0.56, 0.25, 0.06, 1)
+theme_override_colors/font_outline_color = Color(1, 0.97, 0.88, 1)
+theme_override_constants/outline_size = 7
+theme_override_font_sizes/font_size = 35
+horizontal_alignment = 1
+vertical_alignment = 1
+
 [node name="MenuButtons" type="VBoxContainer" parent="."]
 z_index = 1
 layout_mode = 1
@@ -58,77 +77,17 @@ offset_bottom = 124.0
 mouse_filter = 1
 theme_override_constants/separation = 12
 
-[node name="PlayButton" type="TextureButton" parent="MenuButtons"]
-custom_minimum_size = Vector2(288, 72)
+[node name="PlayButton" parent="MenuButtons" instance=ExtResource("8_button")]
 layout_mode = 2
-texture_normal = ExtResource("3_button_normal")
-texture_pressed = ExtResource("5_button_pressed")
-texture_hover = ExtResource("4_button_hover")
-ignore_texture_size = true
-stretch_mode = 0
+caption = "Play"
 
-[node name="Label" type="Label" parent="MenuButtons/PlayButton"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-theme_override_fonts/font = ExtResource("6_button_font")
-theme_override_colors/font_color = Color(0.075, 0.071, 0.22, 1)
-theme_override_font_sizes/font_size = 24
-text = "Play"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="SettingsButton" type="TextureButton" parent="MenuButtons"]
-custom_minimum_size = Vector2(288, 72)
+[node name="SettingsButton" parent="MenuButtons" instance=ExtResource("8_button")]
 layout_mode = 2
-texture_normal = ExtResource("3_button_normal")
-texture_pressed = ExtResource("5_button_pressed")
-texture_hover = ExtResource("4_button_hover")
-ignore_texture_size = true
-stretch_mode = 0
+caption = "Settings"
 
-[node name="Label" type="Label" parent="MenuButtons/SettingsButton"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-theme_override_fonts/font = ExtResource("6_button_font")
-theme_override_colors/font_color = Color(0.075, 0.071, 0.22, 1)
-theme_override_font_sizes/font_size = 24
-text = "Settings"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="QuitButton" type="TextureButton" parent="MenuButtons"]
-custom_minimum_size = Vector2(288, 72)
+[node name="QuitButton" parent="MenuButtons" instance=ExtResource("8_button")]
 layout_mode = 2
-texture_normal = ExtResource("3_button_normal")
-texture_pressed = ExtResource("5_button_pressed")
-texture_hover = ExtResource("4_button_hover")
-ignore_texture_size = true
-stretch_mode = 0
-
-[node name="Label" type="Label" parent="MenuButtons/QuitButton"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-theme_override_fonts/font = ExtResource("6_button_font")
-theme_override_colors/font_color = Color(0.075, 0.071, 0.22, 1)
-theme_override_font_sizes/font_size = 24
-text = "Quit"
-horizontal_alignment = 1
-vertical_alignment = 1
+caption = "Quit"
 
 [node name="TransitionFade" type="ColorRect" parent="."]
 z_index = 10
