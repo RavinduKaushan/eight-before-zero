@@ -1,0 +1,26 @@
+extends Control
+
+const NORMAL_SCENE := "res://scenes/main.tscn"
+const RUSH_SCENE := "res://scenes/rush_arena.tscn"
+const MAIN_MENU := "res://scenes/main_menu.tscn"
+
+
+func _ready() -> void:
+	$ModeButtons/NormalButton.pressed.connect(_open_scene.bind(NORMAL_SCENE))
+	$ModeButtons/RushButton.pressed.connect(_open_scene.bind(RUSH_SCENE))
+	$ModeButtons/BackButton.pressed.connect(_open_scene.bind(MAIN_MENU))
+
+	var fade := create_tween()
+	fade.tween_property($TransitionFade, "color:a", 0.0, 0.45).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		_open_scene(MAIN_MENU)
+
+
+func _open_scene(path: String) -> void:
+	var error := get_tree().change_scene_to_file(path)
+	if error != OK:
+		push_error("Failed to open %s: %s" % [path, error])

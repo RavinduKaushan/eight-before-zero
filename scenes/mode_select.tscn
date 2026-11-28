@@ -1,0 +1,92 @@
+[gd_scene format=3]
+
+[ext_resource type="VideoStreamTheora" path="res://assets/videos/main_menu_background.ogv" id="1_background_video"]
+[ext_resource type="Texture2D" path="res://assets/sprites/game_title.png" id="2_game_title"]
+[ext_resource type="FontFile" path="res://assets/fonts/BalsamiqSans-Bold.ttf" id="3_font"]
+[ext_resource type="PackedScene" path="res://scenes/paper_menu_button.tscn" id="4_button"]
+[ext_resource type="Script" path="res://scripts/mode_select.gd" id="5_mode_select"]
+
+[node name="ModeSelect" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("5_mode_select")
+
+[node name="BackgroundVideo" type="VideoStreamPlayer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+stream = ExtResource("1_background_video")
+loop = true
+autoplay = true
+expand = true
+
+[node name="GameTitle" type="TextureRect" parent="."]
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -520.0
+offset_top = 40.0
+offset_right = 520.0
+offset_bottom = 387.0
+mouse_filter = 2
+texture = ExtResource("2_game_title")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ModeHeading" type="Label" parent="."]
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -280.0
+offset_top = 409.0
+offset_right = 280.0
+offset_bottom = 479.0
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_colors/font_color = Color(0.075, 0.071, 0.22, 1)
+theme_override_font_sizes/font_size = 45
+text = "Choose a mode"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ModeButtons" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -164.0
+offset_top = 506.0
+offset_right = 164.0
+offset_bottom = 746.0
+mouse_filter = 1
+theme_override_constants/separation = 12
+
+[node name="NormalButton" parent="ModeButtons" instance=ExtResource("4_button")]
+layout_mode = 2
+caption = "Normal · 60 seconds"
+
+[node name="RushButton" parent="ModeButtons" instance=ExtResource("4_button")]
+layout_mode = 2
+caption = "Rush · 30 seconds"
+
+[node name="BackButton" parent="ModeButtons" instance=ExtResource("4_button")]
+layout_mode = 2
+caption = "Back"
+
+[node name="TransitionFade" type="ColorRect" parent="."]
+z_index = 10
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)

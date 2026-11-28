@@ -1,5 +1,6 @@
 extends Node2D
 
+const PLAYER_LAYER := 1
 const ARENA_LAYER := 2
 const TARGET_LAYER := 4
 const MUZZLE_DISTANCE := 71.0
@@ -23,6 +24,7 @@ class AimPlan:
 
 
 var plan: AimPlan
+var clone_number := 0
 var direction: Vector2
 var can_bounce: bool
 var flying := true
@@ -72,10 +74,19 @@ static func _endpoint(space: PhysicsDirectSpaceState2D, start: Vector2, bearing:
 	return end if hit.is_empty() else hit.position
 
 
-static func _cast(space: PhysicsDirectSpaceState2D, start: Vector2, end: Vector2) -> Dictionary:
+static func _cast(space: PhysicsDirectSpaceState2D, start: Vector2, end: Vector2, include_player := false) -> Dictionary:
 	var query := PhysicsRayQueryParameters2D.create(start, end, ARENA_LAYER | TARGET_LAYER)
 	query.collide_with_areas = true
-	return space.intersect_ray(query)
+	var hit := space.intersect_ray(query)
+	if not include_player:
+		return hit
+
+	# Only the player needs an inside hit when a clone's recorded muzzle overlaps the tank.
+	var player_end: Vector2 = end if hit.is_empty() else hit.position
+	var player_query := PhysicsRayQueryParameters2D.create(start, player_end, PLAYER_LAYER)
+	player_query.hit_from_inside = true
+	var player_hit := space.intersect_ray(player_query)
+	return hit if player_hit.is_empty() else player_hit
 
 
 static func _is_target(hit: Dictionary) -> bool:
@@ -116,7 +127,7 @@ func _travel(distance: float) -> void:
 	# A tick can contain the bounce and the next impact at close range.
 	while flying and distance > 0.0:
 		var destination := global_position + direction * distance
-		var hit := _cast(space, global_position, destination)
+		var hit := _cast(space, global_position, destination, clone_number > 0)
 		if hit.is_empty():
 			segment_distance += distance
 			global_position = destination
@@ -125,10 +136,10 @@ func _travel(distance: float) -> void:
 		var contact: Vector2 = hit.position
 		distance -= global_position.distance_to(contact)
 		global_position = contact
-		if _is_target(hit):
-			if hit.collider.has_method("hit_by_shot"):
-				hit.collider.hit_by_shot()
+		if _is_target(hit) or (clone_number > 0 and (hit.collider.collision_layer & PLAYER_LAYER) != 0):
 			flying = false
+			if hit.collider.has_method("hit_by_shot"):
+				hit.collider.hit_by_shot(clone_number)
 		elif can_bounce:
 			can_bounce = false
 			direction = _rebound_direction(direction, hit)
@@ -150,7 +161,8 @@ func _flash(origin: Vector2, bearing: Vector2, at_muzzle: bool) -> void:
 func _draw() -> void:
 	if flying:
 		var tail := -direction * minf(segment_distance, 28.0)
-		draw_line(tail, Vector2.ZERO, Color(EMBER, 0.45), 3.0, true)
+		var trail_color := Color(0.19, 0.21, 0.55, 0.67) if clone_number > 0 else Color(EMBER, 0.45)
+		draw_line(tail, Vector2.ZERO, trail_color, 3.0, true)
 		draw_texture_rect(BULLET_TEXTURE, BULLET_RECT, false)
 
 	if flash_age >= FLASH_DURATION:

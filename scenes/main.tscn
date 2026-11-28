@@ -9,13 +9,60 @@
 [ext_resource type="Texture2D" uid="uid://yh5qokudhm0u" path="res://assets/sprites/obstacle_blue.png" id="6_blue"]
 [ext_resource type="Texture2D" uid="uid://ctq56auj43d45" path="res://assets/sprites/obstacle_red.png" id="7_red"]
 
+[ext_resource type="Texture2D" path="res://assets/sprites/button_normal.png" id="9_button"]
+[ext_resource type="Texture2D" path="res://assets/sprites/button_hover.png" id="10_button_hover"]
+[ext_resource type="Texture2D" path="res://assets/sprites/button_pressed.png" id="11_button_pressed"]
+[ext_resource type="FontFile" path="res://assets/fonts/BalsamiqSans-Bold.ttf" id="12_button_font"]
+
+[ext_resource type="Script" path="res://scripts/arena_pause.gd" id="13_pause"]
+[ext_resource type="Script" path="res://scripts/tread_marks.gd" id="14_treads"]
+
+[ext_resource type="Script" path="res://scripts/arena_target.gd" id="15_target"]
+[ext_resource type="Texture2D" path="res://assets/sprites/bullet.png" id="16_target_ink"]
+
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_blue"]
 size = Vector2(282, 48)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_red"]
 size = Vector2(233, 35.073914)
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_result"]
+content_margin_left = 48.0
+content_margin_top = 32.0
+content_margin_right = 48.0
+content_margin_bottom = 36.0
+bg_color = Color(0.99, 0.97, 0.92, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.17, 0.16, 0.35, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_target"]
+radius = 42.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_progress"]
+content_margin_left = 22.0
+content_margin_top = 8.0
+content_margin_right = 22.0
+content_margin_bottom = 10.0
+bg_color = Color(0.99, 0.97, 0.92, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.17, 0.16, 0.35, 1)
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_left = 9
+corner_radius_bottom_right = 9
+
 [node name="Main" type="Node2D" unique_id=383423555]
+process_physics_priority = 2
 texture_filter = 4
 script = ExtResource("2_arena")
 
@@ -66,6 +113,11 @@ script = ExtResource("8_rim")
 build_mode = 1
 polygon = PackedVector2Array(553, 0, 506, 12, 489, 30, 468, 60, 449, 90, 432, 120, 416, 150, 397, 180, 383, 210, 365, 240, 353, 270, 342, 300, 331, 330, 320, 360, 314, 390, 308, 420, 303, 450, 302, 480, 301, 510, 302, 540, 312, 570, 320, 600, 332, 630, 348, 660, 367, 690, 385, 720, 403, 750, 419, 780, 438, 810, 460, 840, 483, 870, 530, 888, 549, 900, 1237, 900, 1250, 888, 1271, 870, 1305, 840, 1334, 810, 1357, 780, 1380, 750, 1400, 720, 1421, 690, 1433, 660, 1446, 630, 1458, 600, 1469, 570, 1478, 540, 1484, 510, 1485, 480, 1486, 450, 1485, 420, 1484, 390, 1481, 360, 1476, 330, 1466, 300, 1454, 270, 1446, 240, 1426, 210, 1406, 180, 1387, 150, 1365, 120, 1341, 90, 1314, 60, 1288, 30, 1263, 12, 1240, 0)
 
+[node name="TreadMarks" type="Node2D" parent="." node_paths=PackedStringArray("tank")]
+process_physics_priority = 1
+script = ExtResource("14_treads")
+tank = NodePath("../Tank")
+
 [node name="Obstacles" type="Node2D" parent="." unique_id=2129032869]
 
 [node name="Blue" type="StaticBody2D" parent="Obstacles" unique_id=1168566548]
@@ -105,18 +157,216 @@ texture = ExtResource("7_red")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Obstacles/RedRight" unique_id=1595105969]
 shape = SubResource("RectangleShape2D_red")
 
+[node name="Target" type="Area2D" parent="."]
+position = Vector2(935, 119)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("15_target")
+
+[node name="Ink" type="Sprite2D" parent="Target"]
+scale = Vector2(0.19, 0.19)
+texture = ExtResource("16_target_ink")
+
+[node name="Hitbox" type="CollisionShape2D" parent="Target"]
+shape = SubResource("CircleShape2D_target")
+
+[node name="Clones" type="Node2D" parent="."]
+
 [node name="Tank" parent="." unique_id=662938765 instance=ExtResource("1_tank")]
-position = Vector2(882, 682)
+position = Vector2(740, 728)
 
 [node name="Shots" type="Node2D" parent="."]
 
-[node name="ExpiredLabel" type="Label" parent="." unique_id=2014338459]
-visible = false
-offset_left = 732.0
-offset_top = 481.0
-offset_right = 1032.0
-offset_bottom = 529.0
-theme_override_colors/font_color = Color(0.17, 0.16, 0.35, 1)
-theme_override_font_sizes/font_size = 36
-text = "TIME EXPIRED"
+[node name="ResultLayer" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="Progress" type="PanelContainer" parent="ResultLayer"]
+offset_left = 22.0
+offset_top = 21.0
+offset_right = 235.0
+offset_bottom = 152.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_progress")
+
+[node name="Lines" type="VBoxContainer" parent="ResultLayer/Progress"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = -2
+
+[node name="CompletedTargets" type="Label" parent="ResultLayer/Progress/Lines"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("12_button_font")
+theme_override_colors/font_color = Color(0.075, 0.071, 0.22, 1)
+theme_override_font_sizes/font_size = 60
+text = "0 / 8"
 horizontal_alignment = 1
+
+[node name="RemainingTargets" type="Label" parent="ResultLayer/Progress/Lines"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("12_button_font")
+theme_override_colors/font_color = Color(0.68, 0.12, 0.12, 1)
+theme_override_font_sizes/font_size = 30
+text = "8 LEFT"
+horizontal_alignment = 1
+
+[node name="IntroMessage" type="Label" parent="ResultLayer"]
+unique_name_in_owner = true
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 0.27
+anchor_bottom = 0.27
+offset_left = -720.0
+offset_top = -85.0
+offset_right = 720.0
+offset_bottom = 85.0
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("12_button_font")
+theme_override_colors/font_color = Color(0.075, 0.071, 0.22, 1)
+theme_override_colors/font_outline_color = Color(1, 0.98, 0.93, 1)
+theme_override_constants/outline_size = 11
+theme_override_font_sizes/font_size = 136
+text = "3"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Result" type="CenterContainer" parent="ResultLayer"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="ResultLayer/Result"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_result")
+
+[node name="Contents" type="VBoxContainer" parent="ResultLayer/Result/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="ResultTitle" type="Label" parent="ResultLayer/Result/Panel/Contents"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_fonts/font = ExtResource("12_button_font")
+theme_override_colors/font_color = Color(0.17, 0.16, 0.35, 1)
+theme_override_font_sizes/font_size = 40
+horizontal_alignment = 1
+
+[node name="ResultDetail" type="Label" parent="ResultLayer/Result/Panel/Contents"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_fonts/font = ExtResource("12_button_font")
+theme_override_colors/font_color = Color(0.17, 0.16, 0.35, 1)
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+
+[node name="QuitToMenu" type="TextureButton" parent="ResultLayer/Result/Panel/Contents"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(368, 92)
+layout_mode = 2
+size_flags_horizontal = 4
+texture_normal = ExtResource("9_button")
+texture_hover = ExtResource("10_button_hover")
+texture_pressed = ExtResource("11_button_pressed")
+ignore_texture_size = true
+stretch_mode = 0
+
+[node name="Label" type="Label" parent="ResultLayer/Result/Panel/Contents/QuitToMenu"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("12_button_font")
+theme_override_colors/font_color = Color(0.075, 0.071, 0.22, 1)
+theme_override_font_sizes/font_size = 26
+text = "Quit to Main Menu"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Pause" type="CenterContainer" parent="ResultLayer"]
+process_mode = 3
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("13_pause")
+
+[node name="Panel" type="PanelContainer" parent="ResultLayer/Pause"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_result")
+
+[node name="Contents" type="VBoxContainer" parent="ResultLayer/Pause/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="PauseTitle" type="Label" parent="ResultLayer/Pause/Panel/Contents"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("12_button_font")
+theme_override_colors/font_color = Color(0.17, 0.16, 0.35, 1)
+theme_override_font_sizes/font_size = 40
+text = "PAUSED"
+horizontal_alignment = 1
+
+[node name="ResumeButton" type="TextureButton" parent="ResultLayer/Pause/Panel/Contents"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(368, 92)
+layout_mode = 2
+size_flags_horizontal = 4
+texture_normal = ExtResource("9_button")
+texture_hover = ExtResource("10_button_hover")
+texture_pressed = ExtResource("11_button_pressed")
+ignore_texture_size = true
+stretch_mode = 0
+
+[node name="Label" type="Label" parent="ResultLayer/Pause/Panel/Contents/ResumeButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("12_button_font")
+theme_override_colors/font_color = Color(0.075, 0.071, 0.22, 1)
+theme_override_font_sizes/font_size = 26
+text = "Resume"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="PauseQuitToMenu" type="TextureButton" parent="ResultLayer/Pause/Panel/Contents"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(368, 92)
+layout_mode = 2
+size_flags_horizontal = 4
+texture_normal = ExtResource("9_button")
+texture_hover = ExtResource("10_button_hover")
+texture_pressed = ExtResource("11_button_pressed")
+ignore_texture_size = true
+stretch_mode = 0
+
+[node name="Label" type="Label" parent="ResultLayer/Pause/Panel/Contents/PauseQuitToMenu"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("12_button_font")
+theme_override_colors/font_color = Color(0.075, 0.071, 0.22, 1)
+theme_override_font_sizes/font_size = 26
+text = "Quit to Main Menu"
+horizontal_alignment = 1
+vertical_alignment = 1

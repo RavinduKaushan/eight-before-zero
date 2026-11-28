@@ -1,6 +1,7 @@
 extends CharacterBody2D
 
 signal shot_fired(plan: TankShot.AimPlan)
+signal hit_by_clone(clone_number: int)
 
 const HALF_TREAD_SPACING := 45.0
 const TREAD_PITCH := 12.0
@@ -22,6 +23,16 @@ const REBOUND_DOT_COLOR := Color(0.61, 0.29, 0.08, 0.9)
 @onready var fire_sound: AudioStreamPlayer = $FireSound
 @onready var tread_material: ShaderMaterial = $Body.material
 
+class ReplayFrame:
+	var pose: Transform2D
+	var turret_rotation: float
+	var turret_offset: Vector2
+	var tread_phase: Vector2
+	var tread_blend: float
+	var shots: Array[TankShot.AimPlan] = []
+
+
+var is_clone := false
 var drive_speed := 0.0
 var tread_phase := Vector2.ZERO
 var tread_blend := 0.0
@@ -32,6 +43,13 @@ var recoil_tween: Tween
 
 
 func _ready() -> void:
+	if is_clone:
+		collision_layer = 0
+		collision_mask = 0
+		modulate = Color(1.0, 1.0, 1.0, 0.39)
+		stop_controls()
+		return
+
 	previous_mouse_mode = Input.mouse_mode
 	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
 	aim_preview.draw.connect(_draw_aim_preview)
@@ -40,7 +58,8 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
-	Input.mouse_mode = previous_mouse_mode
+	if not is_clone:
+		Input.mouse_mode = previous_mouse_mode
 
 
 func _process(_delta: float) -> void:
@@ -59,6 +78,51 @@ func _physics_process(delta: float) -> void:
 	var distance := (global_position - previous_position).dot(Vector2.UP.rotated(global_rotation))
 	var turn := angle_difference(previous_rotation, global_rotation)
 	_animate_treads(distance, turn, delta)
+
+
+func hit_by_shot(clone_number: int) -> void:
+	hit_by_clone.emit(clone_number)
+
+
+func capture_replay_frame() -> ReplayFrame:
+	var frame := ReplayFrame.new()
+	frame.pose = global_transform
+	frame.turret_rotation = turret.global_rotation
+	frame.turret_offset = turret_art.position
+	frame.tread_phase = tread_phase
+	frame.tread_blend = tread_blend
+	return frame
+
+
+func apply_replay_frame(frame: ReplayFrame) -> void:
+	global_transform = frame.pose
+	turret.global_rotation = frame.turret_rotation
+	turret_art.position = frame.turret_offset
+	tread_material.set_shader_parameter("tread_phase", frame.tread_phase)
+	tread_material.set_shader_parameter("tread_blend", frame.tread_blend)
+
+
+func reset_for_round(spawn_position: Vector2) -> void:
+	stop_controls()
+	global_position = spawn_position
+	global_rotation = 0.0
+	velocity = Vector2.ZERO
+	drive_speed = 0.0
+	aim_route = PackedVector2Array()
+	if recoil_tween:
+		recoil_tween.kill()
+	turret_art.position = Vector2.ZERO
+	fire_sound.stop()
+	tread_phase = Vector2.ZERO
+	tread_blend = 0.0
+	tread_material.set_shader_parameter("tread_phase", tread_phase)
+	tread_material.set_shader_parameter("tread_blend", tread_blend)
+	_aim_turret()
+
+
+func start_controls() -> void:
+	set_process(true)
+	set_physics_process(true)
 
 
 func stop_controls() -> void:
