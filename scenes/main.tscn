@@ -1,8 +1,122 @@
 [gd_scene format=3 uid="uid://bc5q3s5rhbrut"]
 
-[ext_resource type="PackedScene" path="res://scenes/tank.tscn" id="1_tank"]
+[ext_resource type="PackedScene" uid="uid://d0b7dpfe18khm" path="res://scenes/tank.tscn" id="1_tank"]
+[ext_resource type="Script" uid="uid://cbgo0st4waabf" path="res://scripts/clock_arena.gd" id="2_arena"]
+[ext_resource type="Script" path="res://scripts/clock_rim.gd" id="8_rim"]
+[ext_resource type="Texture2D" uid="uid://c25q7lhy0e56h" path="res://assets/sprites/clock_map.png" id="3_face"]
+[ext_resource type="Texture2D" uid="uid://bx37yu4i82nym" path="res://assets/sprites/clock_hand.png" id="4_hand"]
+[ext_resource type="Texture2D" uid="uid://dd7w7m33cd3a3" path="res://assets/sprites/clock_gear.png" id="5_gear"]
+[ext_resource type="Texture2D" uid="uid://yh5qokudhm0u" path="res://assets/sprites/obstacle_blue.png" id="6_blue"]
+[ext_resource type="Texture2D" uid="uid://ctq56auj43d45" path="res://assets/sprites/obstacle_red.png" id="7_red"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_blue"]
+size = Vector2(282, 48)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_red"]
+size = Vector2(233, 35.073914)
 
 [node name="Main" type="Node2D" unique_id=383423555]
+texture_filter = 4
+script = ExtResource("2_arena")
 
-[node name="Tank" parent="." instance=ExtResource("1_tank")]
-position = Vector2(480, 300)
+[node name="Gears" type="Node2D" parent="." unique_id=1071485484]
+
+[node name="LeftDrive" type="Sprite2D" parent="Gears" unique_id=11474576]
+position = Vector2(133, 228)
+scale = Vector2(0.43, 0.43)
+texture = ExtResource("5_gear")
+centered = false
+offset = Vector2(-469, -439)
+
+[node name="LeftFollower" type="Sprite2D" parent="Gears" unique_id=255092120]
+position = Vector2(105, 619)
+rotation = 0.241661
+scale = Vector2(0.43, 0.43)
+texture = ExtResource("5_gear")
+centered = false
+offset = Vector2(-469, -439)
+
+[node name="Right" type="Sprite2D" parent="Gears" unique_id=1030206424]
+position = Vector2(1533, 705)
+scale = Vector2(0.39, 0.39)
+texture = ExtResource("5_gear")
+centered = false
+offset = Vector2(-469, -439)
+
+[node name="ClockFace" type="Sprite2D" parent="." unique_id=1325850510]
+texture = ExtResource("3_face")
+centered = false
+
+[node name="ClockHand" type="Node2D" parent="." unique_id=90830829]
+modulate = Color(1, 1, 1, 0.32)
+position = Vector2(882.4, 454.7)
+
+[node name="Ink" type="Sprite2D" parent="ClockHand" unique_id=529532998]
+rotation = -0.381
+scale = Vector2(0.665, 0.665)
+texture = ExtResource("4_hand")
+centered = false
+offset = Vector2(-79, -566)
+
+[node name="Rim" type="StaticBody2D" parent="." unique_id=1454887203]
+collision_layer = 2
+script = ExtResource("8_rim")
+
+[node name="InteriorBoundary" type="CollisionPolygon2D" parent="Rim" unique_id=557168378]
+build_mode = 1
+polygon = PackedVector2Array(553, 0, 506, 12, 489, 30, 468, 60, 449, 90, 432, 120, 416, 150, 397, 180, 383, 210, 365, 240, 353, 270, 342, 300, 331, 330, 320, 360, 314, 390, 308, 420, 303, 450, 302, 480, 301, 510, 302, 540, 312, 570, 320, 600, 332, 630, 348, 660, 367, 690, 385, 720, 403, 750, 419, 780, 438, 810, 460, 840, 483, 870, 530, 888, 549, 900, 1237, 900, 1250, 888, 1271, 870, 1305, 840, 1334, 810, 1357, 780, 1380, 750, 1400, 720, 1421, 690, 1433, 660, 1446, 630, 1458, 600, 1469, 570, 1478, 540, 1484, 510, 1485, 480, 1486, 450, 1485, 420, 1484, 390, 1481, 360, 1476, 330, 1466, 300, 1454, 270, 1446, 240, 1426, 210, 1406, 180, 1387, 150, 1365, 120, 1341, 90, 1314, 60, 1288, 30, 1263, 12, 1240, 0)
+
+[node name="Obstacles" type="Node2D" parent="." unique_id=2129032869]
+
+[node name="Blue" type="StaticBody2D" parent="Obstacles" unique_id=1168566548]
+collision_layer = 2
+position = Vector2(873, 285)
+rotation = -0.15
+
+[node name="Ink" type="Sprite2D" parent="Obstacles/Blue" unique_id=1143036597]
+scale = Vector2(0.112, 0.112)
+texture = ExtResource("6_blue")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Obstacles/Blue" unique_id=961696125]
+shape = SubResource("RectangleShape2D_blue")
+
+[node name="RedLeft" type="StaticBody2D" parent="Obstacles" unique_id=701444841]
+collision_layer = 2
+position = Vector2(544, 517)
+rotation = -0.48
+
+[node name="Ink" type="Sprite2D" parent="Obstacles/RedLeft" unique_id=1973052610]
+scale = Vector2(0.09, 0.09)
+texture = ExtResource("7_red")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Obstacles/RedLeft" unique_id=341460379]
+position = Vector2(0, 0.9630127)
+shape = SubResource("RectangleShape2D_red")
+
+[node name="RedRight" type="StaticBody2D" parent="Obstacles" unique_id=2093454536]
+collision_layer = 2
+position = Vector2(1195, 589)
+rotation = 0.47
+
+[node name="Ink" type="Sprite2D" parent="Obstacles/RedRight" unique_id=164496688]
+scale = Vector2(0.09, 0.09)
+texture = ExtResource("7_red")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Obstacles/RedRight" unique_id=1595105969]
+shape = SubResource("RectangleShape2D_red")
+
+[node name="Tank" parent="." unique_id=662938765 instance=ExtResource("1_tank")]
+position = Vector2(882, 682)
+
+[node name="Shots" type="Node2D" parent="."]
+
+[node name="ExpiredLabel" type="Label" parent="." unique_id=2014338459]
+visible = false
+offset_left = 732.0
+offset_top = 481.0
+offset_right = 1032.0
+offset_bottom = 529.0
+theme_override_colors/font_color = Color(0.17, 0.16, 0.35, 1)
+theme_override_font_sizes/font_size = 36
+text = "TIME EXPIRED"
+horizontal_alignment = 1

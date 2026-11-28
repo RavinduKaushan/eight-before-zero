@@ -1,9 +1,9 @@
 extends Control
 
-@onready var credit: Label = $Credit
-@onready var accent: ColorRect = $Accent
-@onready var logo_frame: Control = $LogoFrame
-@onready var logo: TextureRect = $LogoFrame/Logo
+@onready var credit: Label = $Center/Credit
+@onready var accent: ColorRect = $Center/Accent
+@onready var logo_frame: Control = $Center/LogoFrame
+@onready var logo: TextureRect = $Center/LogoFrame/Logo
 @onready var transition_fade: ColorRect = $TransitionFade
 
 
