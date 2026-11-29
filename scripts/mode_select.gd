@@ -6,8 +6,12 @@ const HARD_SCENE := "res://scenes/hard_arena.tscn"
 const NIGHTMARE_SCENE := "res://scenes/nightmare_arena.tscn"
 const MAIN_MENU := "res://scenes/main_menu.tscn"
 
+@onready var menu_music: AudioStreamPlayer = $MenuMusic
+
 
 func _ready() -> void:
+	menu_music.finished.connect(_restart_menu_music)
+	menu_music.play()
 	$ModeButtons/NormalButton.pressed.connect(_open_scene.bind(NORMAL_SCENE))
 	$ModeButtons/RushButton.pressed.connect(_open_scene.bind(RUSH_SCENE))
 	$ModeButtons/HardButton.pressed.connect(_open_scene.bind(HARD_SCENE))
@@ -16,6 +20,10 @@ func _ready() -> void:
 
 	var fade := create_tween()
 	fade.tween_property($TransitionFade, "color:a", 0.0, 0.45).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
+func _restart_menu_music() -> void:
+	menu_music.play()
 
 
 func _unhandled_input(event: InputEvent) -> void:
