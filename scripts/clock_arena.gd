@@ -64,6 +64,8 @@ class RoundRecording:
 @onready var retry_button: TextureButton = %RetryButton
 @onready var retry_caption: Label = $ResultLayer/Result/Panel/Contents/RetryButton/Label
 @onready var quit_to_menu: TextureButton = %QuitToMenu
+@onready var loss_sound: AudioStreamPlayer = $LossSound
+@onready var win_sound: AudioStreamPlayer = $WinSound
 
 var phase := Phase.INTRO
 var completed_targets := 0
@@ -287,8 +289,11 @@ func finish_run(outcome: Outcome, detail := "") -> void:
 	result_detail.visible = not detail.is_empty()
 	var won := outcome == Outcome.WON
 	loss_taunt.visible = not won
-	if not won:
+	if won:
+		win_sound.play()
+	else:
 		loss_taunt.text = LossTaunts.next_line()
+		loss_sound.play()
 	retry_caption.text = "Play Again" if won else "Try Again"
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	result.show()

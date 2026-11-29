@@ -22,6 +22,8 @@
 
 [ext_resource type="PackedScene" path="res://scenes/paper_menu_button.tscn" id="17_retry"]
 [ext_resource type="PackedScene" path="res://scenes/confirmation_overlay.tscn" id="18_confirmation"]
+[ext_resource type="AudioStream" path="res://assets/audio/game_lose_trumpet.wav" id="19_loss"]
+[ext_resource type="AudioStream" path="res://assets/audio/game_win_arcade_extended.wav" id="20_win"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_blue"]
 size = Vector2(282, 48)
@@ -68,6 +70,14 @@ corner_radius_bottom_right = 9
 process_physics_priority = 2
 texture_filter = 4
 script = ExtResource("2_arena")
+
+[node name="LossSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("19_loss")
+bus = &"SFX"
+
+[node name="WinSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("20_win")
+bus = &"SFX"
 
 [node name="Gears" type="Node2D" parent="." unique_id=1071485484]
 
