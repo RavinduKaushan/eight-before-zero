@@ -8,6 +8,7 @@
 [ext_resource type="FontFile" path="res://assets/fonts/BalsamiqSans-Bold.ttf" id="9_splash_font"]
 [ext_resource type="PackedScene" path="res://scenes/settings_panel.tscn" id="10_settings"]
 [ext_resource type="PackedScene" path="res://scenes/confirmation_overlay.tscn" id="11_confirmation"]
+[ext_resource type="AudioStream" path="res://assets/audio/windup_menu_loop.wav" id="12_menu_music"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -105,3 +106,7 @@ color = Color(0, 0, 0, 1)
 [node name="SettingsPanel" parent="." instance=ExtResource("10_settings")]
 
 [node name="QuitDialog" parent="." instance=ExtResource("11_confirmation")]
+
+[node name="MenuMusic" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("12_menu_music")
+bus = &"Music"

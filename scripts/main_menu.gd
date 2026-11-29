@@ -32,9 +32,12 @@ static var last_splash := ""
 @onready var quit_button: TextureButton = $MenuButtons/QuitButton
 @onready var settings_panel: SettingsPanel = $SettingsPanel
 @onready var quit_dialog: ConfirmationOverlay = $QuitDialog
+@onready var menu_music: AudioStreamPlayer = $MenuMusic
 
 
 func _ready() -> void:
+	menu_music.finished.connect(_restart_menu_music)
+	menu_music.play()
 	$MenuButtons/PlayButton.pressed.connect(_choose_mode)
 	settings_button.pressed.connect(_open_settings)
 	quit_button.pressed.connect(_open_quit_dialog)
@@ -45,6 +48,10 @@ func _ready() -> void:
 	$MenuButtons/PlayButton.grab_focus()
 	var fade := create_tween()
 	fade.tween_property($TransitionFade, "color:a", 0.0, 0.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
+func _restart_menu_music() -> void:
+	menu_music.play()
 
 
 func _input(event: InputEvent) -> void:
