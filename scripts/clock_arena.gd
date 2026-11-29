@@ -66,6 +66,7 @@ class RoundRecording:
 @onready var quit_to_menu: TextureButton = %QuitToMenu
 @onready var loss_sound: AudioStreamPlayer = $LossSound
 @onready var win_sound: AudioStreamPlayer = $WinSound
+@onready var gameplay_sound: AudioStreamPlayer = $GameplaySound
 
 var phase := Phase.INTRO
 var completed_targets := 0
@@ -82,6 +83,7 @@ var round_tick := 0
 
 func _ready() -> void:
 	seconds_remaining = time_limit_seconds
+	gameplay_sound.play()
 	tank.shot_fired.connect(_queue_player_shot)
 	tank.hit_by_clone.connect(_on_player_hit)
 	target.destroyed.connect(_on_target_destroyed)
@@ -273,6 +275,7 @@ func finish_run(outcome: Outcome, detail := "") -> void:
 	set_physics_process(false)
 	tank.stop_controls()
 	tank.fire_sound.stop()
+	gameplay_sound.stop()
 	target.armed = false
 	_clear_shots()
 	intro_message.hide()
@@ -307,15 +310,15 @@ func _clear_shots() -> void:
 
 
 func _retry_run() -> void:
-	var error := get_tree().reload_current_scene()
-	if error != OK:
-		push_error("Failed to restart the current mode: %s" % error)
+	var current_scene := get_tree().current_scene
+	if current_scene == null or current_scene.scene_file_path.is_empty():
+		push_error("Failed to restart the current mode: current scene has no source path")
+		return
+	LoadingScreen.change_scene_to(current_scene.scene_file_path)
 
 
 func _return_to_main_menu() -> void:
-	var error := get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
-	if error != OK:
-		push_error("Failed to return to the main menu: %s" % error)
+	LoadingScreen.change_scene_to("res://scenes/main_menu.tscn")
 
 
 func _spawn_shot(plan: TankShot.AimPlan, clone_number := 0) -> void:

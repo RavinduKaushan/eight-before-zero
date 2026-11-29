@@ -27,6 +27,4 @@ func _ready() -> void:
 	fade.tween_property(transition_fade, "color:a", 1.0, 0.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	await fade.finished
 
-	var error := get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
-	if error != OK:
-		push_error("Failed to load the main menu scene: %s" % error)
+	LoadingScreen.change_scene_to("res://scenes/main_menu.tscn")

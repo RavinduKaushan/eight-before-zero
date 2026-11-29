@@ -23,6 +23,7 @@ buses/default_bus_layout="res://assets/audio/default_bus_layout.tres"
 [autoload]
 
 GameSettings="*res://scripts/game_settings.gd"
+LoadingScreen="*res://scenes/loading_screen.tscn"
 
 [display]
 

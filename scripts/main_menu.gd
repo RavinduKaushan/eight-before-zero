@@ -84,9 +84,7 @@ func _show_splash_taunt() -> void:
 
 
 func _choose_mode() -> void:
-	var error := get_tree().change_scene_to_file("res://scenes/mode_select.tscn")
-	if error != OK:
-		push_error("Failed to open mode selection: %s" % error)
+	LoadingScreen.change_scene_to("res://scenes/mode_select.tscn")
 
 
 func _open_settings() -> void:

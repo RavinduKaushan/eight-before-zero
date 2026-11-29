@@ -33,6 +33,4 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _open_scene(path: String) -> void:
-	var error := get_tree().change_scene_to_file(path)
-	if error != OK:
-		push_error("Failed to open %s: %s" % [path, error])
+	LoadingScreen.change_scene_to(path)

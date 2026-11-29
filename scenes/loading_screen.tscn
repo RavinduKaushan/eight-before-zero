@@ -1,0 +1,64 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/loading_screen.gd" id="1_loading"]
+[ext_resource type="Texture2D" path="res://assets/sprites/tank_body.png" id="2_body"]
+[ext_resource type="Texture2D" path="res://assets/sprites/tank_turret.png" id="3_turret"]
+[ext_resource type="FontFile" path="res://assets/fonts/BalsamiqSans-Bold.ttf" id="4_font"]
+
+[node name="LoadingScreen" type="CanvasLayer"]
+layer = 128
+script = ExtResource("1_loading")
+
+[node name="Screen" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture_filter = 4
+
+[node name="Backdrop" type="ColorRect" parent="Screen"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.075, 0.071, 0.22, 1)
+
+[node name="TankSpinner" type="Node2D" parent="Screen"]
+
+[node name="Body" type="Sprite2D" parent="Screen/TankSpinner"]
+rotation = 0.105
+scale = Vector2(0.082, 0.082)
+texture = ExtResource("2_body")
+centered = false
+offset = Vector2(-693, -615)
+
+[node name="Turret" type="Node2D" parent="Screen/TankSpinner"]
+
+[node name="Artwork" type="Sprite2D" parent="Screen/TankSpinner/Turret"]
+rotation = 0.078
+scale = Vector2(0.058, 0.058)
+texture = ExtResource("3_turret")
+centered = false
+offset = Vector2(-234, -270)
+
+[node name="LoadingLabel" type="Label" parent="Screen"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -240.0
+offset_top = 130.0
+offset_right = 240.0
+offset_bottom = 190.0
+theme_override_fonts/font = ExtResource("4_font")
+theme_override_colors/font_color = Color(0.99, 0.97, 0.92, 1)
+theme_override_font_sizes/font_size = 34
+text = "WINDING UP..."
+horizontal_alignment = 1
+vertical_alignment = 1
