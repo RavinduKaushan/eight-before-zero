@@ -3,6 +3,7 @@ extends Node2D
 enum Outcome { WON, FAILED, TIME_EXPIRED }
 enum Phase { INTRO, ACTIVE, FINISHED }
 
+const BestTime := preload("res://scripts/best_time.gd")
 const ArenaPause := preload("res://scripts/arena_pause.gd")
 const LossTaunts := preload("res://scripts/loss_taunts.gd")
 const ArenaTarget := preload("res://scripts/arena_target.gd")
@@ -283,6 +284,9 @@ func finish_run(outcome: Outcome, detail := "") -> void:
 	match outcome:
 		Outcome.WON:
 			result_title.text = "YOU BEAT YOURSELF!"
+			detail = "Time · %s" % BestTime.format_time(played_msec)
+			if BestTime.record_win(played_msec):
+				detail += " · New best!"
 		Outcome.FAILED:
 			result_title.text = "YOUR PAST WON."
 		Outcome.TIME_EXPIRED:

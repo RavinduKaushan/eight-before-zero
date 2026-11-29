@@ -1,6 +1,8 @@
 extends Control
 
 
+const BestTime := preload("res://scripts/best_time.gd")
+
 const SPLASH_TAUNTS: Array[String] = [
 	"You can't play this. It's too hard.",
 	"This is gonna be hard.",
@@ -28,6 +30,7 @@ static var remaining_splashes: Array[String] = []
 static var last_splash := ""
 
 @onready var splash_taunt: Label = $SplashTaunt
+@onready var best_time_label: Label = $BestTime
 @onready var settings_button: TextureButton = $MenuButtons/SettingsButton
 @onready var quit_button: TextureButton = $MenuButtons/QuitButton
 @onready var settings_panel: SettingsPanel = $SettingsPanel
@@ -45,6 +48,8 @@ func _ready() -> void:
 	quit_dialog.stay_pressed.connect(_on_quit_dialog_closed)
 	quit_dialog.confirm_pressed.connect(_quit_game)
 	_show_splash_taunt()
+	var best := BestTime.load_time()
+	best_time_label.text = "Best time · %s" % (BestTime.format_time(best) if best > 0 else "—")
 	$MenuButtons/PlayButton.grab_focus()
 	var fade := create_tween()
 	fade.tween_property($TransitionFade, "color:a", 0.0, 0.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
