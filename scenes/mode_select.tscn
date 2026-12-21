@@ -1,11 +1,19 @@
 [gd_scene format=3]
 
-[ext_resource type="VideoStreamTheora" path="res://assets/videos/main_menu_background.ogv" id="1_background_video"]
+[ext_resource type="Script" path="res://scripts/paper_surface.gd" id="1_paper"]
 [ext_resource type="Texture2D" path="res://assets/sprites/game_title.png" id="2_game_title"]
 [ext_resource type="FontFile" path="res://assets/fonts/BalsamiqSans-Bold.ttf" id="3_font"]
 [ext_resource type="PackedScene" path="res://scenes/paper_menu_button.tscn" id="4_button"]
 [ext_resource type="Script" path="res://scripts/mode_select.gd" id="5_mode_select"]
 [ext_resource type="AudioStream" path="res://assets/audio/windup_menu_loop.wav" id="6_menu_music"]
+
+[sub_resource type="AtlasTexture" id="Atlas_title"]
+atlas = ExtResource("2_game_title")
+region = Rect2(23, 198, 1525, 328)
+
+[sub_resource type="AtlasTexture" id="Atlas_zero"]
+atlas = ExtResource("2_game_title")
+region = Rect2(1552, 198, 607, 328)
 
 [node name="ModeSelect" type="Control"]
 layout_mode = 3
@@ -20,7 +28,7 @@ script = ExtResource("5_mode_select")
 stream = ExtResource("6_menu_music")
 bus = &"Music"
 
-[node name="BackgroundVideo" type="VideoStreamPlayer" parent="."]
+[node name="Workbench" type="Control" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -28,50 +36,69 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-stream = ExtResource("1_background_video")
-loop = true
-autoplay = true
-expand = true
+script = ExtResource("1_paper")
+show_tank = true
 
 [node name="GameTitle" type="TextureRect" parent="."]
 layout_mode = 1
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -520.0
-offset_top = 40.0
-offset_right = 520.0
-offset_bottom = 387.0
+anchor_left = 0.255
+anchor_right = 0.255
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -250.0
+offset_top = -395.0
+offset_right = 250.0
+offset_bottom = -283.0
 mouse_filter = 2
-texture = ExtResource("2_game_title")
+texture = SubResource("Atlas_title")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ZeroTitle" type="TextureRect" parent="."]
+layout_mode = 1
+anchor_left = 0.255
+anchor_right = 0.255
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -110.0
+offset_top = -290.0
+offset_right = 110.0
+offset_bottom = -171.0
+mouse_filter = 2
+texture = SubResource("Atlas_zero")
 expand_mode = 1
 stretch_mode = 5
 
 [node name="ModeHeading" type="Label" parent="."]
 layout_mode = 1
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -280.0
-offset_top = 335.0
-offset_right = 280.0
-offset_bottom = 405.0
+anchor_left = 0.255
+anchor_right = 0.255
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -260.0
+offset_top = -165.0
+offset_right = 260.0
+offset_bottom = -101.0
 mouse_filter = 2
 theme_override_fonts/font = ExtResource("3_font")
-theme_override_colors/font_color = Color(0.075, 0.071, 0.22, 1)
-theme_override_font_sizes/font_size = 45
-text = "Choose a mode"
+theme_override_colors/font_color = Color(0.09, 0.10, 0.23, 1)
+theme_override_font_sizes/font_size = 38
 horizontal_alignment = 1
 vertical_alignment = 1
+text = "Choose a mode"
 
 [node name="ModeButtons" type="VBoxContainer" parent="."]
 layout_mode = 1
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -164.0
-offset_top = 422.0
-offset_right = 164.0
-offset_bottom = 830.0
-mouse_filter = 1
-theme_override_constants/separation = 12
+anchor_left = 0.255
+anchor_right = 0.255
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -202.0
+offset_top = -92.0
+offset_right = 202.0
+offset_bottom = 318.0
+mouse_filter = 2
+theme_override_constants/separation = 10
 
 [node name="NormalButton" parent="ModeButtons" instance=ExtResource("4_button")]
 layout_mode = 2

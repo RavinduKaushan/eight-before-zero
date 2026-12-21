@@ -1,7 +1,7 @@
 [gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/confirmation_overlay.gd" id="1_confirmation"]
-[ext_resource type="Texture2D" path="res://assets/sprites/ui/quit_panel.png" id="2_panel"]
+[ext_resource type="Script" path="res://scripts/paper_surface.gd" id="2_paper"]
 [ext_resource type="PackedScene" path="res://scenes/paper_menu_button.tscn" id="3_button"]
 [ext_resource type="FontFile" path="res://assets/fonts/BalsamiqSans-Bold.ttf" id="4_font"]
 [ext_resource type="Theme" path="res://assets/menu_controls.tres" id="5_theme"]
@@ -27,7 +27,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 0
-color = Color(0.075, 0.071, 0.22, 0.55)
+color = Color(0.11, 0.14, 0.24, 0.51)
 
 [node name="Center" type="CenterContainer" parent="."]
 layout_mode = 1
@@ -38,23 +38,20 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 1
 
-[node name="Panel" type="NinePatchRect" parent="Center"]
+[node name="Panel" type="Control" parent="Center"]
 custom_minimum_size = Vector2(870, 460)
 layout_mode = 2
 mouse_filter = 2
-texture = ExtResource("2_panel")
-patch_margin_left = 60
-patch_margin_top = 60
-patch_margin_right = 60
-patch_margin_bottom = 60
+script = ExtResource("2_paper")
+surface = 2
 
 [node name="Contents" type="VBoxContainer" parent="Center/Panel"]
 layout_mode = 1
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 150.0
+offset_left = 85.0
 offset_top = 54.0
-offset_right = -75.0
+offset_right = -85.0
 offset_bottom = -45.0
 theme_override_constants/separation = 16
 

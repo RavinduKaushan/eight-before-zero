@@ -83,9 +83,6 @@ func _show_splash_taunt() -> void:
 
 	last_splash = remaining_splashes.pop_back()
 	splash_taunt.text = last_splash
-	var pulse := create_tween().set_loops().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	pulse.tween_property(splash_taunt, "scale", Vector2(1.055, 1.055), 0.50)
-	pulse.tween_property(splash_taunt, "scale", Vector2.ONE, 0.50)
 
 
 func _choose_mode() -> void:
