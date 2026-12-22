@@ -1,8 +1,11 @@
 extends Node2D
 
+const Build := preload("res://scripts/tank_build.gd")
+
 const PLAYER_LAYER := 1
 const ARENA_LAYER := 2
 const TARGET_LAYER := 4
+const HOSTILE_LAYER := 8
 const MUZZLE_DISTANCE := 71.0
 const SURFACE_CLEARANCE := 0.35
 const FLIGHT_SPEED := 1100.0
@@ -20,13 +23,21 @@ class AimPlan:
 	var origin: Vector2
 	var direction: Vector2
 	var can_bounce := false
+	var bounce_count := 0
+	var distance_limit := TRACE_DISTANCE
+	var speed := FLIGHT_SPEED
+	var element := Build.Shell.KINETIC
+	var element_rank := 0
 	var guide := PackedVector2Array()
 
 
 var plan: AimPlan
 var clone_number := 0
 var direction: Vector2
-var can_bounce: bool
+var bounces_left: int
+var remaining_range: float
+var hostile := false
+var hit_hostiles := false
 var flying := true
 var age := 0.0
 var segment_distance := 0.0
@@ -36,57 +47,63 @@ var flash_direction: Vector2
 var muzzle_flash := false
 
 
-static func predict(space: PhysicsDirectSpaceState2D, pivot: Vector2, bearing: Vector2) -> AimPlan:
+static func predict(space: PhysicsDirectSpaceState2D, pivot: Vector2, bearing: Vector2,
+		distance_limit := TRACE_DISTANCE, bounce_count := 1, muzzle := MUZZLE_DISTANCE,
+		collision_mask := ARENA_LAYER | TARGET_LAYER) -> AimPlan:
 	var result := AimPlan.new()
-	result.origin = pivot + bearing * MUZZLE_DISTANCE
+	result.origin = pivot + bearing * muzzle
 	result.direction = bearing
-	var obstruction := _cast(space, pivot, result.origin)
+	result.distance_limit = distance_limit
+	var obstruction := _cast(space, pivot, result.origin, collision_mask)
 	if not obstruction.is_empty():
 		var contact: Vector2 = obstruction.position
-		if _is_target(obstruction):
+		if _is_target(obstruction) or (obstruction.collider.collision_layer & HOSTILE_LAYER) != 0:
 			result.origin = contact - bearing * SURFACE_CLEARANCE
 			result.guide = PackedVector2Array([result.origin, contact])
 			return result
 		result.direction = _rebound_direction(bearing, obstruction)
 		result.origin = contact + result.direction * SURFACE_CLEARANCE
-		result.guide = PackedVector2Array([result.origin, _endpoint(space, result.origin, result.direction)])
-		return result
+		bounce_count = 0
 
 	result.guide.append(result.origin)
-	var first := _cast(space, result.origin, result.origin + bearing * TRACE_DISTANCE)
-	if first.is_empty():
-		result.guide.append(result.origin + bearing * TRACE_DISTANCE)
-		return result
-
-	var impact: Vector2 = first.position
-	result.guide.append(impact)
-	if not _is_target(first):
+	result.bounce_count = bounce_count
+	var start := result.origin
+	var current_direction := result.direction
+	var remaining := distance_limit
+	for step in bounce_count + 1:
+		var end := start + current_direction * remaining
+		var hit := _cast(space, start, end, collision_mask)
+		if hit.is_empty():
+			result.guide.append(end)
+			break
+		var impact: Vector2 = hit.position
+		result.guide.append(impact)
+		if _is_target(hit) or (hit.collider.collision_layer & HOSTILE_LAYER) != 0 or step == bounce_count:
+			break
 		result.can_bounce = true
-		var reflected := _rebound_direction(bearing, first)
-		var bounce_start := impact + reflected * SURFACE_CLEARANCE
-		result.guide.append(_endpoint(space, bounce_start, reflected))
+		remaining -= start.distance_to(impact) + SURFACE_CLEARANCE
+		if remaining <= 0.0:
+			break
+		current_direction = _rebound_direction(current_direction, hit)
+		start = impact + current_direction * SURFACE_CLEARANCE
 	return result
 
 
-static func _endpoint(space: PhysicsDirectSpaceState2D, start: Vector2, bearing: Vector2) -> Vector2:
-	var end := start + bearing * TRACE_DISTANCE
-	var hit := _cast(space, start, end)
-	return end if hit.is_empty() else hit.position
-
-
-static func _cast(space: PhysicsDirectSpaceState2D, start: Vector2, end: Vector2, include_player := false) -> Dictionary:
-	var query := PhysicsRayQueryParameters2D.create(start, end, ARENA_LAYER | TARGET_LAYER)
+static func _cast(space: PhysicsDirectSpaceState2D, start: Vector2, end: Vector2,
+		mask: int, include_player := false) -> Dictionary:
+	var query := PhysicsRayQueryParameters2D.create(start, end, mask & ~HOSTILE_LAYER)
 	query.collide_with_areas = true
 	var hit := space.intersect_ray(query)
-	if not include_player:
+	var tank_mask := PLAYER_LAYER if include_player else mask & HOSTILE_LAYER
+	if tank_mask == 0:
 		return hit
-
-	# Only the player needs an inside hit when a clone's recorded muzzle overlaps the tank.
-	var player_end: Vector2 = end if hit.is_empty() else hit.position
-	var player_query := PhysicsRayQueryParameters2D.create(start, player_end, PLAYER_LAYER)
-	player_query.hit_from_inside = true
-	var player_hit := space.intersect_ray(player_query)
-	return hit if player_hit.is_empty() else player_hit
+	# A turning tank can move its collision footprint over a shell between ticks.
+	# Include overlap hits for tanks while retaining surface normals for ricochets.
+	var tank_end: Vector2 = end if hit.is_empty() else hit.position
+	var tank_query := PhysicsRayQueryParameters2D.create(start, tank_end, tank_mask)
+	tank_query.hit_from_inside = true
+	var tank_hit := space.intersect_ray(tank_query)
+	return hit if tank_hit.is_empty() else tank_hit
 
 
 static func _is_target(hit: Dictionary) -> bool:
@@ -106,7 +123,8 @@ static func _rebound_direction(bearing: Vector2, hit: Dictionary) -> Vector2:
 func _ready() -> void:
 	global_position = plan.origin
 	direction = plan.direction
-	can_bounce = plan.can_bounce
+	bounces_left = plan.bounce_count
+	remaining_range = plan.distance_limit
 	z_index = 3
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_flash(global_position, direction, true)
@@ -116,8 +134,10 @@ func _physics_process(delta: float) -> void:
 	age += delta
 	flash_age += delta
 	if flying:
-		_travel(FLIGHT_SPEED * delta)
-	if age >= MAX_FLIGHT_SECONDS or (not flying and flash_age >= FLASH_DURATION):
+		var distance := minf(remaining_range, plan.speed * delta)
+		_travel(distance)
+		remaining_range -= distance
+	if remaining_range <= 0.0 or (not flying and flash_age >= FLASH_DURATION):
 		queue_free()
 	queue_redraw()
 
@@ -127,7 +147,10 @@ func _travel(distance: float) -> void:
 	# A tick can contain the bounce and the next impact at close range.
 	while flying and distance > 0.0:
 		var destination := global_position + direction * distance
-		var hit := _cast(space, global_position, destination, clone_number > 0)
+		var mask := ARENA_LAYER if hostile else ARENA_LAYER | TARGET_LAYER
+		if hit_hostiles:
+			mask |= HOSTILE_LAYER
+		var hit := _cast(space, global_position, destination, mask, clone_number > 0)
 		if hit.is_empty():
 			segment_distance += distance
 			global_position = destination
@@ -136,12 +159,14 @@ func _travel(distance: float) -> void:
 		var contact: Vector2 = hit.position
 		distance -= global_position.distance_to(contact)
 		global_position = contact
-		if _is_target(hit) or (clone_number > 0 and (hit.collider.collision_layer & PLAYER_LAYER) != 0):
+		if (hit.collider.collision_layer & (TARGET_LAYER | PLAYER_LAYER | HOSTILE_LAYER)) != 0:
 			flying = false
-			if hit.collider.has_method("hit_by_shot"):
+			if _is_target(hit):
 				hit.collider.hit_by_shot(clone_number)
-		elif can_bounce:
-			can_bounce = false
+			elif hit.collider.has_method("hit_by_shot"):
+				hit.collider.hit_by_shot(clone_number, plan.element, plan.element_rank)
+		elif bounces_left > 0:
+			bounces_left -= 1
 			direction = _rebound_direction(direction, hit)
 			global_position += direction * SURFACE_CLEARANCE
 			distance -= SURFACE_CLEARANCE
@@ -162,6 +187,9 @@ func _draw() -> void:
 	if flying:
 		var tail := -direction * minf(segment_distance, 28.0)
 		var trail_color := Color(0.19, 0.21, 0.55, 0.67) if clone_number > 0 else Color(EMBER, 0.45)
+		if plan.element != Build.Shell.KINETIC:
+			trail_color = Color(Build.SHELL_INK[plan.element], 0.80)
+			draw_circle(Vector2.ZERO, 10.0, Color(trail_color, 0.33), true, -1.0, true)
 		draw_line(tail, Vector2.ZERO, trail_color, 3.0, true)
 		draw_texture_rect(BULLET_TEXTURE, BULLET_RECT, false)
 

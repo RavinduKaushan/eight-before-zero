@@ -86,7 +86,7 @@ func _show_splash_taunt() -> void:
 
 
 func _choose_mode() -> void:
-	LoadingScreen.change_scene_to("res://scenes/mode_select.tscn")
+	LoadingScreen.change_scene_to("res://scenes/run_mode_select.tscn")
 
 
 func _open_settings() -> void:

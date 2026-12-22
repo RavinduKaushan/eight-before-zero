@@ -1,7 +1,7 @@
 @tool
 extends Control
 
-enum Surface { DESK, STRIP, PANEL }
+enum Surface { DESK, STRIP, PANEL, PLAIN, CARD, PREVIEW, GRID }
 
 const INK := Color("#384361")
 const PAPER := Color("#f5ead4")
@@ -14,6 +14,8 @@ const TURRET := preload("res://assets/sprites/tank_turret.png")
 
 var tank: Node2D
 var turret: Node2D
+var card_selected := false
+var card_highlighted := false
 
 
 func _ready() -> void:
@@ -52,6 +54,12 @@ func _refresh() -> void:
 	queue_redraw()
 
 
+func set_card_state(selected: bool, highlighted: bool) -> void:
+	card_selected = selected
+	card_highlighted = highlighted
+	queue_redraw()
+
+
 func _draw() -> void:
 	if size.x < 30.0 or size.y < 30.0:
 		return
@@ -60,6 +68,28 @@ func _draw() -> void:
 			draw_rect(Rect2(Vector2.ZERO, size), PAPER)
 			_draw_grain()
 			_draw_blueprint()
+		Surface.PLAIN:
+			draw_rect(Rect2(Vector2.ZERO, size), PAPER)
+			_draw_grain()
+		Surface.CARD:
+			var fill := Color("#fff6e3")
+			if card_selected or card_highlighted:
+				fill = Color("#e7ecdf") if card_selected else Color("#f2eddb")
+			_draw_sheet(Rect2(Vector2(4, 4), size - Vector2(13, 13)), fill, 5.0)
+			if card_selected or card_highlighted:
+				var stroke := Color("#3d4c90") if card_selected else Color("#787fa0")
+				draw_line(Vector2(12, 15), Vector2(12, size.y - 21), stroke, 3.0, true)
+		Surface.PREVIEW:
+			_draw_sheet(Rect2(Vector2(7, 7), size - Vector2(18, 18)), Color("#fff6e4"), 9.0)
+			_draw_tape(Vector2(size.x - 58, 28), 0.25)
+		Surface.GRID:
+			var plot := Rect2(Vector2(1, 1), size - Vector2(2, 2))
+			draw_rect(plot, Color(0.80, 0.86, 0.90, 0.22))
+			var line := Color(0.23, 0.35, 0.58, 0.11)
+			for x in range(0, int(size.x), 24):
+				draw_line(Vector2(x, 0), Vector2(x, size.y), line, 1.0)
+			for y in range(0, int(size.y), 24):
+				draw_line(Vector2(0, y), Vector2(size.x, y), line, 1.0)
 		Surface.STRIP:
 			_draw_sheet(Rect2(Vector2(2, 2), size - Vector2(7, 7)), Color("#fff5dd"), 3.0)
 		Surface.PANEL:

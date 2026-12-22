@@ -85,7 +85,7 @@ theme_override_colors/font_color = Color(0.09, 0.10, 0.23, 1)
 theme_override_font_sizes/font_size = 38
 horizontal_alignment = 1
 vertical_alignment = 1
-text = "Choose a mode"
+text = "Classic Difficulty"
 
 [node name="ModeButtons" type="VBoxContainer" parent="."]
 layout_mode = 1

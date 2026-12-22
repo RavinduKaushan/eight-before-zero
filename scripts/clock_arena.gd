@@ -1,7 +1,11 @@
 extends Node2D
 
 enum Outcome { WON, FAILED, TIME_EXPIRED }
-enum Phase { INTRO, ACTIVE, FINISHED }
+enum Phase { INTRO, ACTIVE, FINISHED, UPGRADE }
+
+const Roster := preload("res://scripts/roguelite_roster.gd")
+const RogueliteRun := preload("res://scripts/roguelite_run.gd")
+const PROTOTYPE_PANEL := preload("res://assets/sprites/ui/prototype_panel.png")
 
 const BestTime := preload("res://scripts/best_time.gd")
 const ArenaPause := preload("res://scripts/arena_pause.gd")
@@ -44,6 +48,7 @@ class RoundRecording:
 
 
 @export var time_limit_seconds := 60
+@export var roguelite := false
 
 @onready var hand: Node2D = $ClockHand
 @onready var left_drive: Sprite2D = $Gears/LeftDrive
@@ -80,6 +85,7 @@ var recordings: Array[RoundRecording] = []
 var current_recording: RoundRecording
 var pending_shots: Array[TankShot.AimPlan] = []
 var round_tick := 0
+var run: RogueliteRun
 
 
 func _ready() -> void:
@@ -92,6 +98,10 @@ func _ready() -> void:
 	quit_to_menu.pressed.connect(_return_to_main_menu)
 	pause_screen.quit_to_menu_confirmed.connect(_return_to_main_menu)
 	pause_screen.resumed.connect(_exclude_paused_time)
+	if roguelite:
+		run = RogueliteRun.new()
+		add_child(run)
+		run.setup(self, tank, $ResultLayer/Progress/Lines)
 	_place_target_for_run()
 	_update_progress()
 	_begin_round()
@@ -114,8 +124,16 @@ func _process(delta: float) -> void:
 			_update_clock(_played_msec())
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	if phase != Phase.ACTIVE:
+		return
+
+	if roguelite:
+		var queued := pending_shots
+		pending_shots = []
+		for plan in queued:
+			_spawn_shot(plan)
+		run.tick(delta)
 		return
 
 	# Store the pose after the player controller updates, before projectiles move.
@@ -168,7 +186,10 @@ func _begin_round() -> void:
 	round_tick = 0
 	current_recording = RoundRecording.new()
 	current_recording.start_pose = tank.capture_replay_frame()
-	_reset_clones()
+	if roguelite:
+		run.reset_enemies(SPAWN_POINTS, completed_targets)
+	else:
+		_reset_clones()
 	intro_message.show()
 	_update_intro(0.0)
 
@@ -193,7 +214,9 @@ func _update_intro(delta: float) -> void:
 		intro_message.text = str(COUNTDOWN_SECONDS - step)
 	else:
 		intro_message.add_theme_font_size_override("font_size", 46)
-		if completed_targets == 0:
+		if roguelite:
+			intro_message.text = "Shoot the red target. Watch for hostile clones."
+		elif completed_targets == 0:
 			intro_message.text = "Shoot the Big red target"
 		elif completed_targets == 1:
 			intro_message.text = "shoot the big red target before the clone"
@@ -217,12 +240,28 @@ func _on_target_destroyed(clone_number: int) -> void:
 
 	completed_targets += 1
 	_update_progress()
+	var unlocked := Roster.register_target()
+	if not unlocked.is_empty():
+		_show_unlock.call_deferred(unlocked)
 	if completed_targets == SPAWN_POINTS.size():
 		target.hide()
 		finish_run(Outcome.WON)
+	elif roguelite:
+		phase = Phase.UPGRADE
+		tank.stop_controls()
+		_clear_shots()
+		pause_screen.set_process_input(false)
+		run.show_round_offer.call_deferred(completed_targets)
 	else:
 		recordings.append(current_recording)
 		_begin_round()
+
+
+func resume_after_upgrade() -> void:
+	if phase != Phase.UPGRADE:
+		return
+	_begin_round()
+	pause_screen.set_process_input(true)
 
 
 func _on_player_hit(clone_number: int) -> void:
@@ -261,6 +300,8 @@ func _update_clock(elapsed_msec: int) -> void:
 		return
 
 	seconds_remaining = remaining
+	if roguelite and run != null:
+		run.show_time(seconds_remaining)
 	hand.rotation = ticks * TAU / time_limit_seconds
 	if seconds_remaining == 0:
 		finish_run(Outcome.TIME_EXPIRED)
@@ -284,9 +325,9 @@ func finish_run(outcome: Outcome, detail := "") -> void:
 	match outcome:
 		Outcome.WON:
 			result_title.text = "YOU BEAT YOURSELF!"
-			detail = "Time · %s" % BestTime.format_time(played_msec)
-			if BestTime.record_win(played_msec):
-				detail += " · New best!"
+			detail = "Time ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· %s" % BestTime.format_time(played_msec)
+			if not roguelite and BestTime.record_win(played_msec):
+				detail += " ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· New best!"
 		Outcome.FAILED:
 			result_title.text = "YOUR PAST WON."
 		Outcome.TIME_EXPIRED:
@@ -305,6 +346,33 @@ func finish_run(outcome: Outcome, detail := "") -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	result.show()
 	retry_button.grab_focus()
+
+
+func _show_unlock(tank_name: String) -> void:
+	var popup := TextureRect.new()
+	popup.texture = PROTOTYPE_PANEL
+	popup.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	popup.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	popup.z_index = 30
+	var layer := $ResultLayer
+	layer.add_child(popup)
+	popup.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	popup.offset_left = -220
+	popup.offset_right = 220
+	popup.offset_top = 24
+	popup.offset_bottom = 114
+	var title := Label.new()
+	title.text = "%s unlocked" % tank_name
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	title.add_theme_color_override("font_color", Color("#fff5e4"))
+	title.add_theme_font_size_override("font_size", 33)
+	popup.add_child(title)
+	title.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var fade := popup.create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	fade.tween_interval(3.0)
+	fade.tween_property(popup, "modulate:a", 0.0, 0.35)
+	fade.tween_callback(popup.queue_free)
 
 
 func _clear_shots() -> void:
@@ -331,6 +399,8 @@ func _spawn_shot(plan: TankShot.AimPlan, clone_number := 0) -> void:
 	var shot := TankShot.new()
 	shot.plan = plan
 	shot.clone_number = clone_number
+	shot.hostile = roguelite and clone_number > 0
+	shot.hit_hostiles = roguelite and clone_number == 0
 	# A player must beat the clone, so clone impacts resolve first on a tied tick.
 	shot.process_physics_priority = 3 if clone_number > 0 else 4
 	shots.add_child(shot)

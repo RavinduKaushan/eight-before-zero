@@ -4,7 +4,7 @@ const NORMAL_SCENE := "res://scenes/main.tscn"
 const RUSH_SCENE := "res://scenes/rush_arena.tscn"
 const HARD_SCENE := "res://scenes/hard_arena.tscn"
 const NIGHTMARE_SCENE := "res://scenes/nightmare_arena.tscn"
-const MAIN_MENU := "res://scenes/main_menu.tscn"
+const MAIN_MENU := "res://scenes/run_mode_select.tscn"
 
 @onready var menu_music: AudioStreamPlayer = $MenuMusic
 
